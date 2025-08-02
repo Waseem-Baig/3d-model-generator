@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLaMA-Mesh Text Generator</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl">
+      <h1 class="text-2xl font-bold mb-4 text-center">
+        LLaMA-Mesh Text Generator
+      </h1>
+
+      <div class="mb-4">
+        <label for="input_text" class="block text-sm font-medium text-gray-700"
+          >Input Text</label
+        >
+        <textarea
+          id="input_text"
+          class="mt-1 p-2 w-full border rounded-md"
+          rows="4"
+          placeholder="Enter your prompt here..."
+        ></textarea>
+      </div>
+
+      <div class="mb-4">
+        <label for="max_length" class="block text-sm font-medium text-gray-700"
+          >Max Length</label
+        >
+        <input
+          type="number"
+          id="max_length"
+          value="100"
+          class="mt-1 p-2 w-full border rounded-md"
+          min="10"
+          max="1000"
+        />
+      </div>
+
+      <button
+        onclick="generateText()"
+        class="w-full bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600"
+      >
+        Generate
+      </button>
+
+      <div id="output" class="mt-4 p-4 border rounded-md bg-gray-50 hidden">
+        <h2 class="text-lg font-semibold">Generated Text:</h2>
+        <p id="generated_text" class="mt-2"></p>
+      </div>
+    </div>
+
+    <script>
+      async function generateText() {
+        const inputText = document.getElementById("input_text").value;
+        const maxLength = document.getElementById("max_length").value;
+        const outputDiv = document.getElementById("output");
+        const generatedText = document.getElementById("generated_text");
+
+        try {
+          const response = await fetch("/generate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: `input_text=${encodeURIComponent(
+              inputText
+            )}&max_length=${maxLength}`,
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            generatedText.textContent = data.generated_text;
+            outputDiv.className = "mt-4 p-4 border rounded-md bg-gray-50";
+          } else {
+            generatedText.textContent = `Error: ${data.error}`;
+            outputDiv.className = "mt-4 p-4 border rounded-md bg-red-50";
+          }
+        } catch (error) {
+          generatedText.textContent = `Error: ${error.message}`;
+          outputDiv.className = "mt-4 p-4 border rounded-md bg-red-50";
+        }
+      }
+    </script>
+  </body>
+</html>
